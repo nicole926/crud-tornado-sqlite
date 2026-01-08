@@ -179,7 +179,25 @@ UPDATE contatos SET telefone = '8888' WHERE nome = 'Maria';
 
 DELETE FROM contatos WHERE nome = 'Maria';
 
-SELECT descricao, data_hora FROM logs;]]></console>
+SELECT descricao, data_hora FROM logs;
+
+select * from contatos;
+
+DROP VIEW IF EXISTS vw_clientes_completos;
+
+CREATE VIEW vw_clientes_completos AS
+SELECT
+    c.id AS cliente_id,
+    c.nome,
+    c.email,
+    c.telefone,
+    COALESCE(s.descricao, 'Sem status') AS status,
+    COALESCE(e.rua, '-') AS rua,
+    COALESCE(e.cidade, '-') AS cidade,
+    COALESCE(e.estado, '-') AS estado
+FROM contatos c
+LEFT JOIN status_cliente s ON c.status_id = s.id
+LEFT JOIN enderecos e ON c.id = e.contato_id;]]></console>
     </connection>
   </component>
   <component name="DBNavigator.Project.DatabaseEditorStateManager">

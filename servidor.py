@@ -1,6 +1,8 @@
+import os
+import sqlite3
 import tornado.ioloop
 import tornado.web
-import sqlite3
+
 
 # ------------------ CONEXÃO COM O BANCO ------------------
 def conexao_db(query, valores=None):
@@ -60,7 +62,7 @@ class Clientes(tornado.web.RequestHandler):
         self.redirect("/listar_cliente")
 
 
-# ------------------ EDITAR ------------------
+# ------------------ EDITAR CLIENTE ------------------
 class EditarCliente(tornado.web.RequestHandler):
     def post(self):
         id_cliente = self.get_argument("id")
@@ -69,16 +71,16 @@ class EditarCliente(tornado.web.RequestHandler):
         email = self.get_argument("email")
 
         query = """
-        UPDATE contatos
-        SET nome=?, telefone=?, email=?
-        WHERE id=?
+            UPDATE contatos
+            SET nome=?, telefone=?, email=?
+            WHERE id=?
         """
         conexao_db(query, (nome, telefone, email, id_cliente))
 
         self.redirect("/listar_cliente")
 
 
-# ------------------ DELETAR ------------------
+# ------------------ DELETAR CLIENTE ------------------
 class DeletarCliente(tornado.web.RequestHandler):
     def post(self):
         id_cliente = self.get_argument("id")
@@ -96,19 +98,42 @@ class Historico(tornado.web.RequestHandler):
         logs = conexao_db(query)
         self.render("logs.html", logs=logs)
 
+# ------------------ CLIENTES (VIEW COMPLETA) ------------------
+class ClientesView(tornado.web.RequestHandler):
+    def get(self):
+        query = """
+        SELECT
+            cliente_id,
+            nome,
+            email,
+            telefone,
+            status,
+            rua,
+            cidade,
+            estado
+        FROM vw_clientes_completos
+        """
+        clientes = conexao_db(query)
+        self.render("clientes_view.html", clientes=clientes)
 
-# ------------------ ROTAS ------------------
-app = tornado.web.Application([
-    (r"/", Login),
-    (r"/index/?", Index),
-    (r"/listar_cliente/?", Clientes),
-    (r"/editar_cliente/?", EditarCliente),
-    (r"/deletar_cliente/?", DeletarCliente),
-    (r"/historico/?", Historico),
-],
-template_path="templates",
-debug=True)
 
+# ------------------ APLICAÇÃO ------------------
+
+app = tornado.web.Application(
+    [
+        (r"/", Login),
+        (r"/index/?", Index),
+        (r"/listar_cliente/?", Clientes),
+        (r"/editar_cliente/?", EditarCliente),
+        (r"/deletar_cliente/?", DeletarCliente),
+        (r"/historico/?", Historico),
+        (r"/clientes_view/?", ClientesView),
+
+    ],
+    template_path=os.path.join(os.path.dirname(__file__), "templates"),
+    static_path=os.path.join(os.path.dirname(__file__), "static"),
+    debug=True
+)
 
 # ------------------ SERVIDOR ------------------
 if __name__ == "__main__":

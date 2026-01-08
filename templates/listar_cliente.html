@@ -3,59 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <title>Clientes</title>
+    <link rel="stylesheet" href="{{ static_url('css/style.css') }}?v=1.0">
 </head>
 <body>
 
-<div style="background:#333; padding:15px; text-align:center;">
-    <a href="/index" style="color:white; margin-right:20px;">Início</a>
-    <a href="/historico" style="color:white;">Histórico</a>
-</div>
+<!-- MENU SUPERIOR -->
+<nav class="menu">
+    <h1>Sistema de Clientes</h1>
+</nav>
 
-<h2>Cadastrar Cliente</h2>
+<main class="container">
 
-<form method="post">
-    <input type="text" name="nome" placeholder="Nome" required>
-    <input type="text" name="telefone" placeholder="Telefone" required>
-    <input type="email" name="email" placeholder="Email" required>
-    <button type="submit">Adicionar</button>
-</form>
+    <!-- TOPO COM BOTÕES -->
+    <div class="topo-clientes">
+        <a href="/index" class="btn-inicio">Início</a>
+        <a href="/historico" class="btn-historico">Histórico</a>
+        <a href="/clientes_view" class="btn-historico">Ver clientes completos</a>
 
-<hr>
+    </div>
 
-<h2>Lista de Clientes</h2>
+    <!-- CADASTRO -->
+    <section class="card">
+        <h2>Cadastrar Cliente</h2>
 
-<table border="1" cellpadding="5">
-    <tr>
-        <th>ID</th>
-        <th>Nome</th>
-        <th>Telefone</th>
-        <th>Email</th>
-        <th>Ações</th>
-    </tr>
+        <form method="post" class="form">
+            <input type="text" name="nome" placeholder="Nome" required>
+            <input type="text" name="telefone" placeholder="Telefone" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <button type="submit">Adicionar</button>
+        </form>
+    </section>
 
-    {% for id, nome, telefone, email in clientes %}
-    <tr>
-        <td>{{ id }}</td>
-        <td>{{ nome }}</td>
-        <td>{{ telefone }}</td>
-        <td>{{ email }}</td>
-        <td>
-            <form action="/editar_cliente" method="post" style="display:inline;">
-                <input type="hidden" name="id" value="{{ id }}">
-                <input type="text" name="nome" value="{{ nome }}">
-                <input type="text" name="telefone" value="{{ telefone }}">
-                <input type="email" name="email" value="{{ email }}">
-                <button type="submit">Editar</button>
-            </form>
+    <!-- LISTA -->
+    <section class="card">
+        <h2>Lista de Clientes</h2>
 
-            <form action="/deletar_cliente" method="post" style="display:inline;">
-                <input type="hidden" name="id" value="{{ id }}">
-                <button type="submit">Excluir</button>
-            </form>
-        </td>
-    </tr>
-    {% end %}
-</table>
+        <table class="tabela">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>Telefone</th>
+                    <th>Email</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for id, nome, telefone, email in clientes %}
+                <tr>
+                    <td>{{ id }}</td>
+                    <td>{{ nome }}</td>
+                    <td>{{ telefone }}</td>
+                    <td>{{ email }}</td>
+                    <td class="acoes">
+
+                        <!-- EDITAR -->
+                        <form action="/editar_cliente" method="post" class="form-inline">
+                            <input type="hidden" name="id" value="{{ id }}">
+                            <input type="text" name="nome" value="{{ nome }}">
+                            <input type="text" name="telefone" value="{{ telefone }}">
+                            <input type="email" name="email" value="{{ email }}">
+                            <button type="submit" class="btn-editar">Editar</button>
+                        </form>
+
+                        <!-- EXCLUIR -->
+                        <form action="/deletar_cliente" method="post" class="form-inline">
+                            <input type="hidden" name="id" value="{{ id }}">
+                            <button type="submit" class="btn-excluir">Excluir</button>
+                        </form>
+
+                    </td>
+                </tr>
+                {% end %}
+            </tbody>
+        </table>
+    </section>
+
+</main>
 
 </body>
 </html>
